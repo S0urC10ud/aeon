@@ -485,13 +485,13 @@ def compute_mean_stds_collection_parallel(X):
         _s2 = np.zeros(n_channels)
         for i_t in range(n_timepoints):
             for i_c in range(n_channels):
-                _s += X[i_x][i_c, i_t]
-                _s2 += X[i_x][i_c, i_t] ** 2
+                _s[i_c] += X[i_x][i_c, i_t]
+                _s2[i_c] += X[i_x][i_c, i_t] ** 2
 
         for i_c in range(n_channels):
-            means[i_x, i_c] = _s / n_timepoints
-            _std = _s2 / n_timepoints - means[i_x, i_c] ** 2
-            if _s > AEON_NUMBA_STD_THRESHOLD:
+            means[i_x, i_c] = _s[i_c] / n_timepoints
+            _std = _s2[i_c] / n_timepoints - means[i_x, i_c] ** 2
+            if _std > AEON_NUMBA_STD_THRESHOLD:
                 stds[i_x, i_c] = _std**0.5
 
     return means, stds

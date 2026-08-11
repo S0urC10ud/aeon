@@ -6,6 +6,7 @@ from numpy.testing import assert_array_almost_equal, assert_array_equal
 
 from aeon.utils.numba.general import (
     combinations_1d,
+    compute_mean_stds_collection_parallel,
     get_all_subsequences,
     get_subsequence,
     get_subsequence_with_mean_std,
@@ -19,6 +20,23 @@ from aeon.utils.numba.general import (
 )
 
 DATATYPES = ["int32", "int64", "float32", "float64"]
+
+
+@pytest.mark.parametrize("dtype", ["float32", "float64"])
+def test_compute_mean_stds_collection_parallel(dtype):
+    """Test parallel mean and standard deviation computation."""
+    X = np.asarray(
+        [
+            [[1, 2, 3, 4], [4, 4, 4, 4]],
+            [[2, 4, 6, 8], [1, 3, 5, 7]],
+        ],
+        dtype=dtype,
+    )
+
+    means, stds = compute_mean_stds_collection_parallel(X)
+
+    assert_array_almost_equal(means, X.mean(axis=2))
+    assert_array_almost_equal(stds, X.std(axis=2))
 
 
 @pytest.mark.parametrize("type", DATATYPES)
